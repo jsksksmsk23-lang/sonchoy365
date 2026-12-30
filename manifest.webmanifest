@@ -1,0 +1,25 @@
+{
+  "name": "আমার সঞ্চয় ৩৬৫",
+  "short_name": "সঞ্চয় ৩৬৫",
+  "description": "প্রতিদিন টাকা জমিয়ে ৩৬৫ দিনের সঞ্চয় হিসাব রাখুন",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f4f7f5",
+  "theme_color": "#174b3d",
+  "lang": "bn",
+  "icons": [
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
