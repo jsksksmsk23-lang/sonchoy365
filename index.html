@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#174b3d">
+<title>৩৬৫ দিনের সঞ্চয়</title>
+<style>
+:root{--green:#174b3d;--mint:#e8f3ed;--line:#d6e3dc;--ink:#20352c;--muted:#63766c}
+*{box-sizing:border-box} body{margin:0;background:#f4f7f5;color:var(--ink);font-family:"Noto Sans Bengali","Hind Siliguri",system-ui,sans-serif}
+header{background:var(--green);color:white;padding:24px 16px 28px;text-align:center;border-radius:0 0 24px 24px}
+h1{font-size:24px;margin:0 0 6px} header p{margin:0;color:#d8e9e0;font-size:14px}
+main{max-width:760px;margin:0 auto;padding:14px}
+.summary{background:white;border:1px solid var(--line);border-radius:18px;padding:16px;margin-top:-8px;box-shadow:0 5px 18px #173d3210}
+.big{font-size:30px;font-weight:800;color:var(--green);margin:2px 0 8px}
+.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:12px 0}
+.stat{background:var(--mint);border-radius:12px;padding:10px}.stat small{display:block;color:var(--muted);font-size:12px}.stat b{font-size:18px}
+.track{height:10px;background:#e6ece8;border-radius:20px;overflow:hidden}.fill{height:100%;width:0;background:#31966b;transition:width .2s}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}
+button{border:0;border-radius:11px;padding:10px 13px;font:inherit;font-size:13px;cursor:pointer}
+.primary{background:var(--green);color:white}.light{background:#e7eee9;color:var(--green)}.danger{background:#fff0ed;color:#9b3829}
+.tip{font-size:13px;color:var(--muted);line-height:1.55;margin:10px 2px}
+.grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin:14px 0 26px}
+.day{background:white;border:1px solid var(--line);border-radius:12px;padding:10px 3px;text-align:center;min-height:62px;color:var(--ink)}
+.day strong{display:block;font-size:17px}.day span{font-size:11px;color:var(--muted)}
+.day.done{background:#dff2e7;border-color:#78bd96;color:#14583b}.day.done span{color:#14583b}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:8px 0 22px}
+@media(min-width:520px){.grid{grid-template-columns:repeat(8,minmax(0,1fr))}.day{padding:12px 4px}}
+</style>
+
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<meta name="theme-color" content="#174b3d">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+\n</head>
+<body>
+<header><h1>৩৬৫ দিনের সঞ্চয়</h1><p>প্রতিদিন একটি নম্বর বেছে টাকা জমাও</p></header>
+<main>
+<section class="summary">
+  <small style="color:var(--muted)">এখন পর্যন্ত জমা</small>
+  <div class="big" id="saved">০ টাকা</div>
+  <div class="stats">
+    <div class="stat"><small>সম্পন্ন দিন</small><b id="count">০ / ৩৬৫</b></div>
+    <div class="stat"><small>বাকি টাকা</small><b id="remaining">৬৬,৭৯৫ টাকা</b></div>
+  </div>
+  <div class="track"><div class="fill" id="bar"></div></div>
+  <p class="tip" id="progressText">০% সম্পন্ন — শুরু করো!</p>
+  <div class="actions">
+    <button class="primary" id="todayBtn">আজকের নম্বর টিক দাও</button>
+    <button class="light" id="exportBtn">হিসাব ডাউনলোড</button>
+    <button class="danger" id="resetBtn">সব রিসেট</button>
+  </div>
+</section>
+<p class="tip">যে নম্বরের সমান টাকা জমাবে, সেই নম্বরে চাপ দিয়ে টিক দাও। আবার চাপ দিলে টিক উঠে যাবে। একই দিনে একাধিক নম্বরও বেছে নিতে পারবে।</p>
+<div class="grid" id="days"></div>
+<footer>লক্ষ্য: ১ + ২ + ৩ + ... + ৩৬৫ = ৬৬,৭৯৫ টাকা<br>তোমার টিক দেওয়া হিসাব এই ব্রাউজারেই সংরক্ষিত হবে।</footer>
+</main>
+<script>
+const KEY='savings365_checked_v1';
+let checked=new Set();
+try{checked=new Set(JSON.parse(localStorage.getItem(KEY)||'[]').filter(n=>Number.isInteger(n)&&n>=1&&n<=365));}catch(e){}
+const bn=n=>Number(n).toLocaleString('bn-BD');
+const days=document.getElementById('days');
+function save(){localStorage.setItem(KEY,JSON.stringify([...checked]));renderStats();}
+function renderStats(){
+ let sum=0; checked.forEach(n=>sum+=n);
+ const count=checked.size, pct=Math.round(count/365*100);
+ document.getElementById('saved').textContent=bn(sum)+' টাকা';
+ document.getElementById('count').textContent=bn(count)+' / ৩৬৫';
+ document.getElementById('remaining').textContent=bn(66795-sum)+' টাকা';
+ document.getElementById('bar').style.width=pct+'%';
+ document.getElementById('progressText').textContent=pct+'% সম্পন্ন — '+(count===365?'অভিনন্দন! লক্ষ্য পূরণ হয়েছে।':'চালিয়ে যাও, ধীরে ধীরে লক্ষ্য পূরণ হবে।');
+}
+function renderDays(){
+ days.innerHTML='';
+ for(let n=1;n<=365;n++){
+  const b=document.createElement('button'); b.className='day'+(checked.has(n)?' done':'');
+  b.type='button'; b.setAttribute('aria-label',`দিন ${n}, ${n} টাকা`); b.setAttribute('aria-pressed',checked.has(n));
+  b.innerHTML=`<strong>${bn(n)}</strong><span>${checked.has(n)?'✓ জমা':'টাকা: '+bn(n)+'৳'}</span>`;
+  b.addEventListener('click',()=>{checked.has(n)?checked.delete(n):checked.add(n);save();renderDays();});
+  days.appendChild(b);
+ }
+ renderStats();
+}
+document.getElementById('todayBtn').addEventListener('click',()=>{
+ const d=new Date(); const n=Math.floor((Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())-Date.UTC(d.getFullYear(),0,1))/86400000)+1;
+ if(n>=1&&n<=365){checked.add(n);save();renderDays();document.getElementById('days').children[n-1].scrollIntoView({behavior:'smooth',block:'center'});}
+});
+document.getElementById('resetBtn').addEventListener('click',()=>{
+ if(confirm('সব টিক ও জমার হিসাব মুছে ফেলবে?')){checked.clear();save();renderDays();}
+});
+document.getElementById('exportBtn').addEventListener('click',()=>{
+ let sum=0;const lines=['দিন,জমার পরিমাণ,টিক দেওয়া'];
+ for(let n=1;n<=365;n++){sum+=checked.has(n)?n:0;lines.push(`${n},${n},${checked.has(n)?'হ্যাঁ':'না'}`);}
+ lines.push(`মোট জমা,${sum},`);const blob=new Blob(['\ufeff'+lines.join('\n')],{type:'text/csv;charset=utf-8'});
+ const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='আমার-৩৬৫-দিনের-সঞ্চয়.csv';a.click();URL.revokeObjectURL(a.href);
+});
+renderDays();
+
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
+  });
+}
+\n</script>
+</body>
+</html>
